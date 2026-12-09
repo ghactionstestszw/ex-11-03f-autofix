@@ -12,7 +12,7 @@ app.get('/users', async (req, res) => {
 });
 // Vulnerability 2: reflected XSS - user input written into HTML
 app.get('/greet', (req, res) => {
-  res.send(`<h1>Hello, ${req.query.name}!</h1>`);
+  res.send(`<h1>Hello, ${String(req.query.name).trim()}!</h1>`);
 });
 // Vulnerability 3: path traversal - user input used as a file path
 app.get('/file', (req, res) => {
