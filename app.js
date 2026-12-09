@@ -14,9 +14,17 @@ app.get('/users', async (req, res) => {
 app.get('/greet', (req, res) => {
   res.send(`<h1>Hello, ${req.query.name}!</h1>`);
 });
-// Vulnerability 3: path traversal - user input used as a file path
+// Vulnerability 3 fixed: validate resolved path stays inside uploads directory
 app.get('/file', (req, res) => {
-  res.sendFile(path.join(UPLOADS, req.query.name));
+  const requestedName = req.query.name || '';
+  const resolvedPath = path.resolve(UPLOADS, requestedName);
+  const relativePath = path.relative(UPLOADS, resolvedPath);
+
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  res.sendFile(resolvedPath);
 });
 // Safe endpoint for comparison
 app.get('/health', (req, res) => {
