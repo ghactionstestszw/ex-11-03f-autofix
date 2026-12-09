@@ -18,6 +18,12 @@ app.get('/greet', (req, res) => {
 app.get('/file', (req, res) => {
   res.sendFile(path.join(UPLOADS, req.query.name));
 });
+app.get('/search', async (req, res) => {
+  const q = req.query.q;
+  const result = await pool.query("SELECT * FROM items WHERE title LIKE '%" + q + "%'");
+  res.json(result.rows);
+});
+
 // Safe endpoint for comparison
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
